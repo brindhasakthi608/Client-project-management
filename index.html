@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProjectFlow | Client Project Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loginScreen" class="login-screen">
+  <div class="brand">Project<span>Flow</span></div>
+  <h1>Welcome back</h1>
+  <p class="muted">Sign in to your project workspace.</p>
+
+  <form id="loginForm">
+    <div class="field">
+      <label>Email</label>
+      <input id="loginEmail" type="email" placeholder="admin@example.com" required>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="loginPassword" type="password" placeholder="Enter any password" required>
+    </div>
+    <div class="field">
+      <label>Role</label>
+      <select id="loginRole">
+        <option>Admin</option>
+        <option>Project Manager</option>
+        <option>Team Member</option>
+        <option>Client</option>
+      </select>
+    </div>
+    <button type="submit" style="width:100%">Login</button>
+  </form>
+  <p class="muted">Demo login: enter any email and password.</p>
+</div>
+
+<div id="app" class="app" style="display:none">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">Project<span>Flow</span></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-page="dashboard">📊 Dashboard</button>
+    <button data-page="projects">📁 Projects</button>
+    <button data-page="tasks">☑️ Tasks</button>
+    <button data-page="milestones">🏁 Milestones</button>
+    <button data-page="time">⏱️ Time Tracking</button>
+    <button data-page="clients">👥 Clients</button>
+    <button data-page="files">📎 File Sharing</button>
+    <button data-page="team">🧑‍💻 Team</button>
+    <button data-page="reports">📈 Reports</button>
+    <button data-page="admin">⚙️ Admin Dashboard</button>
+  </nav>
+  <div class="nav-label">ACCOUNT</div>
+  <nav class="nav">
+    <button id="logoutBtn">↪ Logout</button>
+  </nav>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="mobile-menu secondary" id="menuBtn">☰</button>
+    <div>
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="muted">Client Project Management Platform</div>
+    </div>
+  </div>
+  <div class="top-right">
+    <span class="role" id="roleLabel">Admin</span>
+    <span id="userLabel" class="muted"></span>
+  </div>
+</header>
+
+<section class="page active" id="dashboard">
+  <div class="notice">Welcome to ProjectFlow. Your demo data is saved in this browser.</div>
+  <div class="grid">
+    <div class="card"><div class="stat-label">Total Projects</div><div class="stat" id="statProjects">0</div></div>
+    <div class="card"><div class="stat-label">Total Tasks</div><div class="stat" id="statTasks">0</div></div>
+    <div class="card"><div class="stat-label">Completed Tasks</div><div class="stat" id="statDone">0</div></div>
+    <div class="card"><div class="stat-label">Team Members</div><div class="stat" id="statTeam">0</div></div>
+  </div>
+  <div class="card">
+    <div class="section-head">
+      <h2>Project Overview</h2>
+      <button onclick="showPage('projects')">View Projects</button>
+    </div>
+    <div id="dashboardProjects"></div>
+  </div>
+  <div class="card">
+    <h2>Upcoming Deadlines</h2>
+    <div id="upcoming"></div>
+  </div>
+</section>
+
+<section class="page" id="projects">
+  <div class="section-head">
+    <h2>Project Management</h2>
+    <button onclick="openForm('projectForm')">+ Add Project</button>
+  </div>
+  <div class="card" id="projectForm" style="display:none">
+    <h3>New Project</h3>
+    <form id="projectFormEl" class="form-grid">
+      <input type="hidden" id="projectId">
+      <div class="field"><label>Project Name</label><input id="projectName" required></div>
+      <div class="field"><label>Client</label><input id="projectClient" required></div>
+      <div class="field"><label>Budget</label><input id="projectBudget" type="number" min="0"></div>
+      <div class="field"><label>Deadline</label><input id="projectDeadline" type="date"></div>
+      <div class="field">
+        <label>Status</label>
+        <select id="projectStatus">
+          <option>Planning</option>
+          <option>In Progress</option>
+          <option>Completed</option>
+          <option>On Hold</option>
+        </select>
+      </div>
+      <div class="field full"><label>Description</label><textarea id="projectDescription"></textarea></div>
+      <div class="actions field full">
+        <button>Save Project</button>
+        <button type="button" class="secondary" onclick="closeForm('projectForm')">Cancel</button>
+      </div>
+    </form>
+  </div>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Project</th><th>Client</th><th>Budget</th><th>Deadline</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="projectsBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="page" id="tasks">
+  <div class="section-head">
+    <h2>Task Management & Kanban Board</h2>
+    <button onclick="openForm('taskForm')">+ Add Task</button>
+  </div>
+  <div class="card" id="taskForm" style="display:none">
+    <h3>New Task</h3>
+    <form id="taskFormEl" class="form-grid">
+      <input type="hidden" id="taskId">
+      <div class="field"><label>Task Name</label><input id="taskName" required></div>
+      <div class="field"><label>Project</label><select id="taskProject"></select></div>
+      <div class="field"><label>Assigned To</label><input id="taskAssignee"></div>
+      <div class="field">
+        <label>Priority</label>
+        <select id="taskPriority"><option>Low</option><option selected>Medium</option><option>High</option></select>
+      </div>
+      <div class="field"><label>Deadline</label><input id="taskDeadline" type="date"></div>
+      <div class="field">
+        <label>Status</label>
+        <select id="taskStatus"><option>To Do</option><option>In Progress</option><option>Done</option></select>
+      </div>
+      <div class="actions field full">
+        <button>Save Task</button>
+        <button type="button" class="secondary" onclick="closeForm('taskForm')">Cancel</button>
+      </div>
+    </form>
+  </div>
+  <div class="kanban" id="kanban"></div>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Task</th><th>Project</th><th>Assignee</th><th>Priority</th><th>Deadline</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="tasksBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="page" id="milestones">
+  <div class="section-head"><h2>Milestone Tracking</h2><button onclick="openForm('milestoneForm')">+ Add Milestone</button></div>
+  <div class="card" id="milestoneForm" style="display:none">
+    <form id="milestoneFormEl" class="form-grid">
+      <div class="field"><label>Milestone</label><input id="milestoneName" required></div>
+      <div class="field"><label>Project</label><select id="milestoneProject"></select></div>
+      <div class="field"><label>Due Date</label><input id="milestoneDate" type="date"></div>
+      <div class="field"><label>Status</label><select id="milestoneStatus"><option>Pending</option><option>Completed</option></select></div>
+      <div class="actions field full">
+        <button>Save Milestone</button>
+        <button type="button" class="secondary" onclick="closeForm('milestoneForm')">Cancel</button>
+      </div>
+    </form>
+  </div>
+  <div class="card table-wrap">
+    <table><thead><tr><th>Milestone</th><th>Project</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="milestonesBody"></tbody></table>
+  </div>
+</section>
+
+<section class="page" id="time">
+  <div class="section-head"><h2>Time Tracking</h2></div>
+  <div class="card">
+    <form id="timeForm" class="form-grid">
+      <div class="field"><label>Task / Work Description</label><input id="timeTask" required></div>
+      <div class="field"><label>Date</label><input id="timeDate" type="date" required></div>
+      <div class="field"><label>Hours Worked</label><input id="timeHours" type="number" min="0.1" step="0.1" required></div>
+      <div class="field"><label>Team Member</label><input id="timePerson"></div>
+      <div class="actions field full"><button>Log Time</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Total Hours: <span id="totalHours">0</span></h3>
+    <div class="table-wrap">
+      <table><thead><tr><th>Work</th><th>Date</th><th>Hours</th><th>Member</th><th>Action</th></tr></thead><tbody id="timeBody"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="clients">
+  <div class="section-head"><h2>Client Management</h2><button onclick="openForm('clientForm')">+ Add Client</button></div>
+  <div class="card" id="clientForm" style="display:none">
+    <form id="clientFormEl" class="form-grid">
+      <div class="field"><label>Client Name</label><input id="clientName" required></div>
+      <div class="field"><label>Email</label><input id="clientEmail" type="email"></div>
+      <div class="field"><label>Phone</label><input id="clientPhone"></div>
+      <div class="field"><label>Company</label><input id="clientCompany"></div>
+      <div class="field full"><label>Communication Notes</label><textarea id="clientNotes"></textarea></div>
+      <div class="actions field full">
+        <button>Save Client</button>
+        <button type="button" class="secondary" onclick="closeForm('clientForm')">Cancel</button>
+      </div>
+    </form>
+  </div>
+  <div class="card table-wrap">
+    <table><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="clientsBody"></tbody></table>
+  </div>
+</section>
+
+<section class="page" id="files">
+  <div class="section-head"><h2>File Sharing</h2></div>
+  <div class="notice">Files are attached to this browser demo only.</div>
+  <div class="card">
+    <form id="fileForm">
+      <div class="field"><label>Project file / document</label><input type="file" id="fileInput" required></div>
+      <br><button>Attach File</button>
+    </form>
+    <div id="filesList"></div>
+  </div>
+</section>
+
+<section class="page" id="team">
+  <div class="section-head"><h2>Team Management</h2><button onclick="openForm('teamForm')">+ Add Member</button></div>
+  <div class="card" id="teamForm" style="display:none">
+    <form id="teamFormEl" class="form-grid">
+      <div class="field"><label>Name</label><input id="teamName" required></div>
+      <div class="field"><label>Email</label><input id="teamEmail" type="email"></div>
+      <div class="field"><label>Role</label><select id="teamRole"><option>Project Manager</option><option>Team Member</option><option>Admin</option><option>Client</option></select></div>
+      <div class="field"><label>Workload</label><input id="teamWorkload"></div>
+      <div class="actions field full">
+        <button>Save Member</button>
+        <button type="button" class="secondary" onclick="closeForm('teamForm')">Cancel</button>
+      </div>
+    </form>
+  </div>
+  <div class="card table-wrap">
+    <table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Workload</th><th>Actions</th></tr></thead><tbody id="teamBody"></tbody></table>
+  </div>
+</section>
+
+<section class="page" id="reports">
+  <div class="section-head"><h2>Project Reports</h2><button onclick="window.print()" class="secondary">Print Report</button></div>
+  <div class="grid">
+    <div class="card"><div class="stat-label">Projects</div><div class="stat" id="reportProjects">0</div></div>
+    <div class="card"><div class="stat-label">Tasks Completed</div><div class="stat" id="reportDone">0</div></div>
+    <div class="card"><div class="stat-label">Hours Logged</div><div class="stat" id="reportHours">0</div></div>
+    <div class="card"><div class="stat-label">Milestones Completed</div><div class="stat" id="reportMilestones">0</div></div>
+  </div>
+  <div class="card"><h3>Task Progress</h3><div id="reportProgress"></div></div>
+</section>
+
+<section class="page" id="admin">
+  <div class="section-head"><h2>Admin Dashboard</h2></div>
+  <div class="notice">Demo administration summary.</div>
+  <div class="grid">
+    <div class="card"><div class="stat-label">Registered Team</div><div class="stat" id="adminTeam">0</div></div>
+    <div class="card"><div class="stat-label">Clients</div><div class="stat" id="adminClients">0</div></div>
+    <div class="card"><div class="stat-label">Active Projects</div><div class="stat" id="adminActive">0</div></div>
+    <div class="card"><div class="stat-label">Files Attached</div><div class="stat" id="adminFiles">0</div></div>
+  </div>
+  <div class="card">
+    <h3>System Information</h3>
+    <p>Application: ProjectFlow</p>
+    <p>Storage: Browser localStorage</p>
+    <p>Mode: Front-end demonstration</p>
+    <button class="danger" onclick="resetDemo()">Reset all demo data</button>
+  </div>
+</section>
+
+<footer>ProjectFlow · Client Project Management Platform · Demo version</footer>
+</main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
